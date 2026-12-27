@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      loadtest:
+        description: "Also run the k6 load test (about 4 minutes)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Typecheck (this project has no separate linter: `tsc --strict` is the static check), unit and integration tests
+  # against a REAL Redis, production builds of every package.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      REDIS_TEST_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # The repository contract suite against a REAL MongoDB (it is skipped when MONGO_TEST_URL is not set, which is
+  # why the plain `test` job cannot prove the Mongo repositories).
+  mongo-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      REDIS_TEST_URL: redis://127.0.0.1:6379
+      MONGO_TEST_URL: mongodb://127.0.0.1:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @gatewayx/shared
+      - run: npm run test -w @gatewayx/api
+
+  # Builds both images from the Dockerfiles, starts the whole compose stack and checks it end to end:
+  # API health, the dashboard through nginx, and the nginx -> API proxy for /admin/ (not for /v1 or /metrics).
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose stack smoke test
+        env:
+          JWT_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+          ALLOW_SIGNUP: "true"
+        run: |
+          docker compose build
+          docker compose up -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:3000/health
+          echo
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/admin/auth/me)
+          test "$code" = "401" || { echo "expected 401 from /admin/auth/me through nginx, got $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/metrics)
+          test "$code" != "200" || { echo "/metrics must not be reachable through the dashboard proxy"; exit 1; }
+          deep=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/routes)
+          test "$deep" = "200" || { echo "SPA deep link /routes should serve index.html, got $deep"; exit 1; }
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
+
+  # Manual only: needs k6, takes minutes, and the numbers depend on the runner.
+  loadtest:
+    if: github.event_name == 'workflow_dispatch' && inputs.loadtest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: grafana/setup-k6-action@v1
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends redis-server
+      - run: npm ci
+      - run: npm run build -w @gatewayx/shared
+      - run: npm run loadtest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: loadtest-results
+          path: loadtests/results/

@@ -1,0 +1,309 @@
+{
+  "env": {
+    "date": "2026-12-25T10:41:50.954Z",
+    "k6": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/amd64)",
+    "node": "v22.23.5",
+    "os": "6.18.44-fc-v5705",
+    "cpu": "2 x Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "memoryGb": 7.8,
+    "upstreamLatencyMs": 50,
+    "injectedFailurePct": 30,
+    "notes": "k6, the gateway (one Node process), Redis and the fake providers all share this one machine. MongoDB is replaced by in-memory repositories."
+  },
+  "results": [
+    {
+      "kind": "throughput",
+      "label": "uncached chat completions at 100 req/s for 20 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "targetRps": 100,
+      "probe": false,
+      "achievedRps": 99.22,
+      "requests": 2007,
+      "failedRate": 0,
+      "droppedIterations": 0,
+      "latencyMs": {
+        "p50": 52.25,
+        "p95": 54.29,
+        "p99": 57.34,
+        "max": 86.45
+      },
+      "gatewayOverheadMs": {
+        "p50": 2.25,
+        "p95": 4.29
+      }
+    },
+    {
+      "kind": "throughput",
+      "label": "uncached chat completions at 200 req/s for 20 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "targetRps": 200,
+      "probe": false,
+      "achievedRps": 198.3,
+      "requests": 4007,
+      "failedRate": 0,
+      "droppedIterations": 0,
+      "latencyMs": {
+        "p50": 51.58,
+        "p95": 54.91,
+        "p99": 59.29,
+        "max": 107.07
+      },
+      "gatewayOverheadMs": {
+        "p50": 1.58,
+        "p95": 4.91
+      }
+    },
+    {
+      "kind": "throughput",
+      "label": "uncached chat completions at 400 req/s for 20 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "targetRps": 400,
+      "probe": false,
+      "achievedRps": 395.26,
+      "requests": 8007,
+      "failedRate": 0,
+      "droppedIterations": 0,
+      "latencyMs": {
+        "p50": 52.02,
+        "p95": 60.77,
+        "p99": 70.04,
+        "max": 109.23
+      },
+      "gatewayOverheadMs": {
+        "p50": 2.02,
+        "p95": 10.77
+      }
+    },
+    {
+      "kind": "throughput",
+      "label": "uncached chat completions at 600 req/s for 20 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "targetRps": 600,
+      "probe": false,
+      "achievedRps": 591.43,
+      "requests": 11992,
+      "failedRate": 0,
+      "droppedIterations": 15,
+      "latencyMs": {
+        "p50": 63.32,
+        "p95": 134.73,
+        "p99": 293.74,
+        "max": 414.54
+      },
+      "gatewayOverheadMs": {
+        "p50": 13.32,
+        "p95": 84.73
+      }
+    },
+    {
+      "kind": "throughput",
+      "label": "uncached chat completions at 800 req/s for 20 s (saturation probe)",
+      "passed": true,
+      "k6ExitCode": 0,
+      "targetRps": 800,
+      "probe": true,
+      "achievedRps": 791.04,
+      "requests": 15994,
+      "failedRate": 0,
+      "droppedIterations": 13,
+      "latencyMs": {
+        "p50": 68.22,
+        "p95": 179.64,
+        "p99": 282.25,
+        "max": 427.14
+      },
+      "gatewayOverheadMs": {
+        "p50": 18.22,
+        "p95": 129.64
+      }
+    },
+    {
+      "kind": "cache",
+      "label": "temperature-0 traffic over 50 distinct prompts at 200 req/s for 20 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "requests": 4007,
+      "hitRate": 0.986,
+      "hitLatencyMs": {
+        "p50": 0.93,
+        "p95": 1.75,
+        "p99": 4.86,
+        "max": 14.45
+      },
+      "missLatencyMs": {
+        "p50": 51.62,
+        "p95": 52.66,
+        "p99": 56.7,
+        "max": 60.61
+      }
+    },
+    {
+      "kind": "stream",
+      "label": "SSE streaming (8 chunks) at 50 req/s for 20 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "requests": 1007,
+      "completeRate": 1,
+      "timeToFirstByteMs": {
+        "p50": 52.19,
+        "p95": 53.45,
+        "p99": 56.49,
+        "max": 61.23
+      },
+      "totalMs": {
+        "p50": 133.88,
+        "p95": 137.4,
+        "p99": 139.94,
+        "max": 143.31
+      }
+    },
+    {
+      "kind": "ratelimit",
+      "label": "key limited to 60 req/min, hit with 200 requests in a burst",
+      "passed": true,
+      "k6ExitCode": 0,
+      "allowed": 60,
+      "limited": 140,
+      "retryAfterPresent": 1
+    },
+    {
+      "kind": "soak",
+      "label": "mixed uncached + cached + streaming traffic for 120 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "requests": 32409,
+      "failedRate": 0,
+      "latencyMs": {
+        "p50": 51.75,
+        "p95": 134.31,
+        "p99": 139.79,
+        "max": 291.12
+      },
+      "rssMbSamples": [
+        {
+          "t": 5,
+          "rssMb": 705.98
+        },
+        {
+          "t": 10,
+          "rssMb": 705.91
+        },
+        {
+          "t": 15,
+          "rssMb": 705.96
+        },
+        {
+          "t": 20,
+          "rssMb": 706.02
+        },
+        {
+          "t": 25,
+          "rssMb": 706.17
+        },
+        {
+          "t": 30,
+          "rssMb": 706.18
+        },
+        {
+          "t": 35,
+          "rssMb": 706.2
+        },
+        {
+          "t": 40,
+          "rssMb": 705.96
+        },
+        {
+          "t": 45,
+          "rssMb": 705.96
+        },
+        {
+          "t": 50,
+          "rssMb": 705.96
+        },
+        {
+          "t": 55,
+          "rssMb": 705.96
+        },
+        {
+          "t": 60,
+          "rssMb": 706.09
+        },
+        {
+          "t": 65,
+          "rssMb": 706.09
+        },
+        {
+          "t": 70,
+          "rssMb": 706.09
+        },
+        {
+          "t": 75,
+          "rssMb": 706.35
+        },
+        {
+          "t": 80,
+          "rssMb": 706.08
+        },
+        {
+          "t": 85,
+          "rssMb": 706.08
+        },
+        {
+          "t": 90,
+          "rssMb": 706.08
+        },
+        {
+          "t": 95,
+          "rssMb": 706.08
+        },
+        {
+          "t": 100,
+          "rssMb": 706.21
+        },
+        {
+          "t": 105,
+          "rssMb": 705.96
+        },
+        {
+          "t": 110,
+          "rssMb": 705.96
+        },
+        {
+          "t": 115,
+          "rssMb": 705.96
+        },
+        {
+          "t": 120,
+          "rssMb": 705.96
+        },
+        {
+          "t": 120,
+          "rssMb": 705.96
+        }
+      ],
+      "rssMbSecondHalfMin": 705.96,
+      "rssMbSecondHalfMax": 706.35
+    },
+    {
+      "kind": "fallback",
+      "label": "alias with a primary failing 30% of calls, 100 req/s for 20 s",
+      "passed": true,
+      "k6ExitCode": 0,
+      "requests": 2007,
+      "servedRate": 1,
+      "attemptsOne": 1906,
+      "attemptsTwoPlus": 95,
+      "servedByFallbackProvider": 1754,
+      "latencyMs": {
+        "p50": 52.39,
+        "p95": 95.58,
+        "p99": 309.15,
+        "max": 379.19
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "gatewayx",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GatewayX - OpenAI-compatible LLM gateway (proxy) on the MERN stack + Redis",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "build": "npm run build -w @gatewayx/shared && npm run build -w @gatewayx/api && npm run build -w @gatewayx/dashboard",
+    "typecheck": "npm run build -w @gatewayx/shared && npm run typecheck -w @gatewayx/api && npm run typecheck -w @gatewayx/dashboard && tsc -p loadtests/tsconfig.json",
+    "test": "npm run build -w @gatewayx/shared && npm run test -w @gatewayx/api && npm run test -w @gatewayx/dashboard",
+    "dev": "npm run build -w @gatewayx/shared && npm run dev -w @gatewayx/api",
+    "dev:dashboard": "npm run dev -w @gatewayx/dashboard",
+    "e2e:dashboard": "npm run build -w @gatewayx/dashboard && cd apps/api && npx tsx ../dashboard/e2e/server.ts",
+    "loadtest": "node loadtests/run.mjs",
+    "start": "npm run start -w @gatewayx/api",
+    "test:mongo": "MONGO_TEST_URL=${MONGO_TEST_URL:-mongodb://127.0.0.1:27017} npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.3"
+  }
+}

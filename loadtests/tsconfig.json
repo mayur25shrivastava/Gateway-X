@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "types": ["node"], "declaration": false },
+  "include": ["server.ts", "mock-upstream.ts", "../apps/api/src/types/*.d.ts"]
+}
